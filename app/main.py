@@ -19,7 +19,7 @@ import asyncio
 import logging
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from telegram import Bot
 from telegram.ext import Application
@@ -115,7 +115,15 @@ async def run_collection():
             by_project[opp.project_key].add(opp.source.split(":")[0])
 
     # 4. Dedupe, scam filter, score, queue.
+    # Freshness: only items posted in the last FRESHNESS_HOURS hours
+    # get queued (items with no date from a source pass, but their
+    # collectors already limit to the latest entries). Diversity: at
+    # most MAX_QUEUED_PER_SOURCE alerts per source in one run, so the
+    # review queue is spread across different sources, not one channel.
     bot = None
+    queued_per_source = Counter()
+    freshness_cutoff = datetime.now(timezone.utc) - timedelta(
+        hours=config.FRESHNESS_HOURS)
     for opp in all_items:
         if not _prepare(conn, opp):
             continue
@@ -136,8 +144,20 @@ async def run_collection():
         opp.id = opp_id
         if score < threshold:
             continue
+        posted = opp.posted_at
+        if posted is not None:
+            if posted.tzinfo is None:
+                posted = posted.replace(tzinfo=timezone.utc)
+            if posted < freshness_cutoff:
+                log.info("too old to queue: %s (%s)", opp.title[:80], opp.source)
+                continue
+        if queued_per_source[opp.source] >= config.MAX_QUEUED_PER_SOURCE:
+            log.info("source cap reached, skipping: %s (%s)",
+                     opp.title[:80], opp.source)
+            continue
         db.update_status(conn, opp_id, "queued")
         queued += 1
+        queued_per_source[opp.source] += 1
         row = db.get_by_id(conn, opp_id)
         if config.DEMO_MODE:
             print("\n--- DEMO ALERT (not sent) ---")
