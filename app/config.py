@@ -72,9 +72,15 @@ TRUST_TIERS = {
 
 # --- Telegram public channels, read via https://t.me/s/<channel> ---
 # No login, no API key. Edit this list, or set TELEGRAM_CHANNELS in .env.
+# Checked live 2026-12-06 — only channels whose web preview is actually
+# fresh are listed here. REMOVED: "airdropalert" (its web preview stops
+# at 2025-04-25, so its posts are 19 months old) and "airdropfinder"
+# (its web preview returns nothing). Added: AirdropDetective and
+# cryptodiffer, both with posts on 2026-12-04. AirdropInspector's
+# latest post is 2026-12-03.
 TELEGRAM_CHANNELS = _get_list(
     "TELEGRAM_CHANNELS",
-    ["airdropalert", "airdropfinder", "AirdropInspector"],
+    ["AirdropInspector", "AirdropDetective", "cryptodiffer"],
 )
 
 # --- RSS feeds: name, url, tier. Last 15 entries per feed. ---
@@ -95,6 +101,16 @@ REDDIT_FEEDS = [
     {"name": "r/CryptoCurrency", "url": "https://www.reddit.com/r/CryptoCurrency/.rss", "tier": "reddit"},
     {"name": "r/airdrops", "url": "https://www.reddit.com/r/airdrops/.rss", "tier": "reddit"},
 ]
+
+# --- Freshness and diversity (added 2026-12-06) ---
+# An alert is only queued if it was posted in the last 7 days
+# (when the source gives a date). 7 days, because the airdrop
+# channels post about once a day — a 48-hour limit queued almost
+# nothing. And at most 3 alerts per source per run, so one loud
+# channel cannot fill the whole review queue. This keeps alerts
+# latest, and spread across different sources.
+FRESHNESS_HOURS = _get_int("FRESHNESS_HOURS", 168)
+MAX_QUEUED_PER_SOURCE = _get_int("MAX_QUEUED_PER_SOURCE", 3)
 
 # --- DefiLlama public API: no key needed ---
 DEFILLAMA_BASE_URL = "https://api.llama.fi"
