@@ -78,9 +78,14 @@ TRUST_TIERS = {
 # (its web preview returns nothing). Added: AirdropDetective and
 # cryptodiffer, both with posts on 2026-12-04. AirdropInspector's
 # latest post is 2026-12-03.
+# Added 2026-12-06 at Vicky's request, all verified live with posts
+# in the last 7 days: sageairdrops (Dec 5), freemejankari (Dec 5),
+# cryptobhai777 (Dec 3), ntekearning2 (Nov 30), CryptoHabib24 (Dec 5).
 TELEGRAM_CHANNELS = _get_list(
     "TELEGRAM_CHANNELS",
-    ["AirdropInspector", "AirdropDetective", "cryptodiffer"],
+    ["AirdropInspector", "AirdropDetective", "cryptodiffer",
+     "sageairdrops", "freemejankari", "cryptobhai777",
+     "ntekearning2", "CryptoHabib24"],
 )
 
 # --- RSS feeds: name, url, tier. Last 15 entries per feed. ---
