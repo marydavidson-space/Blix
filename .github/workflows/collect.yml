@@ -2,7 +2,8 @@ name: Collect airdrop opportunities
 
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    # Every 5 minutes — the fastest GitHub Actions allows. Every second is not possible on a free cron: GitHub's minimum is 5 minutes, and the sources themselves only publish new posts every few minutes at best. A run may also start a few minutes late when GitHub is busy.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
