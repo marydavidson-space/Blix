@@ -1,7 +1,8 @@
 """DefiLlama public API (https://api.llama.fi). No key needed.
 
 Two signals, both flagged as 'early opportunity':
-- protocols listed in the last 30 days (field 'listedAt', unix seconds)
+- protocols listed in the last 7 days (field 'listedAt', unix seconds).
+  7 days, not 30, so only the latest protocols reach the queue.
 - chains with strong 7-day TVL growth, from /v2/historicalChainTvl/<chain>
   which returns a list of {"date": unix, "tvl": number}.
 Only the 15 biggest chains are checked, to keep the run fast.
@@ -26,7 +27,7 @@ def _get(path):
         raise RuntimeError(f"defillama {path}: {exc}") from exc
 
 
-def collect_new_protocols(days=30):
+def collect_new_protocols(days=7):
     """Protocols first listed in the last `days` days."""
     data = _get("/protocols")
     cutoff = time.time() - days * 86400
