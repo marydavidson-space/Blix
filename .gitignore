@@ -1,0 +1,10 @@
+# Secrets and local machine files. Never commit these.
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# The database IS committed on purpose (see README in Step 9).
+# GitHub Actions needs it to remember what it already sent.
+# So data/bot.db is NOT ignored here.
