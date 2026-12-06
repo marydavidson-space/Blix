@@ -70,9 +70,14 @@ async def run_collection():
             else:
                 count = len([o for o in items if o.source == f"telegram:{channel}"])
                 db.record_source(conn, f"telegram:{channel}", True, count)
-                if items:
-                    top = max(o.metrics["message_id"] for o in items
-                              if o.source == f"telegram:{channel}")
+                # Only update seen_max when THIS channel returned items.
+                # The old code checked the whole list ("if items"), so a
+                # channel with no new posts crashed max() on an empty
+                # list and stopped the seen_max updates for the rest.
+                channel_items = [o for o in items
+                                 if o.source == f"telegram:{channel}"]
+                if channel_items:
+                    top = max(o.metrics["message_id"] for o in channel_items)
                     db.set_seen_max(conn, channel, top)
     except Exception as exc:  # noqa: BLE001 - one source must never kill the run
         log.warning("telegram collector failed: %s", exc)
